@@ -1,0 +1,6 @@
+{
+  "name": "Agenda Pegawai",
+  "description": "Platform modern pemantauan agenda, kunjungan dinas, dan status kehadiran pegawai real-time dengan filter tanggal dan kategori.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
