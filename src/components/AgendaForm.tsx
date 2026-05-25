@@ -10,47 +10,8 @@ interface AgendaFormProps {
   onSubmit: (agenda: Omit<AgendaItem, 'id'> & { id?: string }) => void;
   editingAgenda?: AgendaItem | null;
   currentDate: string;
+  employees: Pegawai[];
 }
-
-// Preset list of employees to choose from for fast & beautiful user experience
-const EMPLOYEE_PRESETS: Omit<Pegawai, 'id'>[] = [
-  {
-    name: 'Aditya Pramana',
-    role: 'Lead Software Engineer',
-    department: 'Teknologi',
-    avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150&h=150',
-  },
-  {
-    name: 'Sarah Callista',
-    role: 'Product Specialist',
-    department: 'Pemasaran',
-    avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150&h=150',
-  },
-  {
-    name: 'Reza Pahlevi',
-    role: 'HR Officer',
-    department: 'SDM',
-    avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=150&h=150',
-  },
-  {
-    name: 'Farida Utami',
-    role: 'Financial Analyst',
-    department: 'Keuangan',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150&h=150',
-  },
-  {
-    name: 'Budi Hartono',
-    role: 'Security Consultant',
-    department: 'Operasional',
-    avatarUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=150&h=150',
-  },
-  {
-    name: 'Dewi Lestari',
-    role: 'UI/UX Lead Designer',
-    department: 'Teknologi',
-    avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=150&h=150',
-  },
-];
 
 export const AgendaForm: React.FC<AgendaFormProps> = ({
   isOpen,
@@ -58,6 +19,7 @@ export const AgendaForm: React.FC<AgendaFormProps> = ({
   onSubmit,
   editingAgenda,
   currentDate,
+  employees,
 }) => {
   // State for selections
   const [employeeMode, setEmployeeMode] = useState<'preset' | 'custom'>('preset');
@@ -66,8 +28,8 @@ export const AgendaForm: React.FC<AgendaFormProps> = ({
   // Form fields
   const [customName, setCustomName] = useState('');
   const [customRole, setCustomRole] = useState('');
-  const [customDept, setCustomDept] = useState('Teknologi');
-  const [customAvatar, setCustomAvatar] = useState('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150&h=150');
+  const [customDept, setCustomDept] = useState('Perizinan');
+  const [customAvatar, setCustomAvatar] = useState('https://api.dicebear.com/7.x/avataaars/svg?seed=Felix');
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -90,8 +52,8 @@ export const AgendaForm: React.FC<AgendaFormProps> = ({
       setEndTime(editingAgenda.endTime);
       setStatus(editingAgenda.status);
 
-      // Check if employee is in preset
-      const presetIdx = EMPLOYEE_PRESETS.findIndex(
+      // Check if employee is in preset list
+      const presetIdx = employees.findIndex(
         emp => emp.name === editingAgenda.pegawai.name
       );
 
@@ -115,14 +77,19 @@ export const AgendaForm: React.FC<AgendaFormProps> = ({
       setStartTime('09:00');
       setEndTime('10:00');
       setStatus('mendatang');
-      setEmployeeMode('preset');
-      setSelectedPresetIndex(0);
+      
+      if (employees.length > 0) {
+        setEmployeeMode('preset');
+        setSelectedPresetIndex(0);
+      } else {
+        setEmployeeMode('custom');
+      }
       setCustomName('');
       setCustomRole('');
-      setCustomDept('Teknologi');
-      setCustomAvatar('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150&h=150');
+      setCustomDept('Perizinan');
+      setCustomAvatar('https://api.dicebear.com/7.x/avataaars/svg?seed=Felix');
     }
-  }, [editingAgenda, isOpen, currentDate]);
+  }, [editingAgenda, isOpen, currentDate, employees]);
 
   // Form submit handler
   const handleFormSubmit = (e: React.FormEvent) => {
@@ -134,9 +101,13 @@ export const AgendaForm: React.FC<AgendaFormProps> = ({
 
     let p: Pegawai;
     if (employeeMode === 'preset') {
-      const preset = EMPLOYEE_PRESETS[selectedPresetIndex];
+      const preset = employees[selectedPresetIndex];
+      if (!preset) {
+        alert('Silakan pilih profil pegawai tetap!');
+        return;
+      }
       p = {
-        id: `p-preset-${selectedPresetIndex}`,
+        id: preset.id,
         name: preset.name,
         role: preset.role,
         department: preset.department,
@@ -178,12 +149,12 @@ export const AgendaForm: React.FC<AgendaFormProps> = ({
 
   // Quick avatar suggestions for custom employees
   const AVATAR_SUGGESTIONS = [
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150&h=150',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150&h=150',
-    'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150&h=150',
-    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=150&h=150',
-    'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150&h=150',
-    'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=150&h=150'
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=Jack',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=Oliver',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=Aria',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=Luna',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=Zoe'
   ];
 
   return (
@@ -261,43 +232,58 @@ export const AgendaForm: React.FC<AgendaFormProps> = ({
 
                 {/* Content based on selected mode */}
                 {employeeMode === 'preset' ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                      <label htmlFor="preset-employee-select" className="block text-xs font-semibold text-slate-400 mb-1">
-                        Pilih Profil Pegawai
-                      </label>
-                      <select
-                        id="preset-employee-select"
-                        className="w-full px-3 py-2 text-sm bg-white/5 border border-white/10 rounded-xl focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-200 transition-all cursor-pointer"
-                        value={selectedPresetIndex}
-                        onChange={(e) => setSelectedPresetIndex(parseInt(e.target.value, 10))}
-                      >
-                        {EMPLOYEE_PRESETS.map((emp, idx) => (
-                          <option key={idx} value={idx} className="bg-[#0b0b1a] text-slate-200">
-                            {emp.name} ({emp.role})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {/* Quick Preview Badge */}
-                    <div className="bg-white/5 rounded-xl p-3 border border-white/10 flex items-center gap-3">
-                      <img
-                        src={EMPLOYEE_PRESETS[selectedPresetIndex].avatarUrl}
-                        alt="Preview"
-                        referrerPolicy="no-referrer"
-                        className="w-10 h-10 rounded-full object-cover border border-white/10 bg-white/5"
-                      />
+                  employees.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
-                        <div className="font-bold text-xs text-white">
-                          {EMPLOYEE_PRESETS[selectedPresetIndex].name}
-                        </div>
-                        <div className="text-[10px] text-slate-400">
-                          {EMPLOYEE_PRESETS[selectedPresetIndex].role} • {EMPLOYEE_PRESETS[selectedPresetIndex].department}
+                        <label htmlFor="preset-employee-select" className="block text-xs font-semibold text-slate-400 mb-1">
+                          Pilih Profil Pegawai
+                        </label>
+                        <select
+                          id="preset-employee-select"
+                          className="w-full px-3 py-2 text-sm bg-white/5 border border-white/10 rounded-xl focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-200 transition-all cursor-pointer"
+                          value={selectedPresetIndex}
+                          onChange={(e) => setSelectedPresetIndex(parseInt(e.target.value, 10))}
+                        >
+                          {employees.map((emp, idx) => (
+                            <option key={emp.id || idx} value={idx} className="bg-[#0b0b1a] text-slate-200">
+                              {emp.name} ({emp.role})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Quick Preview Badge */}
+                      <div className="bg-white/5 rounded-xl p-3 border border-white/10 flex items-center gap-3">
+                        <img
+                          src={employees[selectedPresetIndex]?.avatarUrl || 'https://api.dicebear.com/7.x/initials/svg?seed=U'}
+                          alt="Preview"
+                          referrerPolicy="no-referrer"
+                          className="w-10 h-10 rounded-full object-cover border border-white/10 bg-white/5"
+                        />
+                        <div>
+                          <div className="font-bold text-xs text-white">
+                            {employees[selectedPresetIndex]?.name || 'Nama'}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {employees[selectedPresetIndex]?.role || 'Jabatan'} • {employees[selectedPresetIndex]?.department || 'Dept'}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl text-center w-full">
+                      <p className="text-xs text-amber-300">
+                        Tidak ada profil pegawai tetap terdaftar saat ini. Silakan pilih tab{' '}
+                        <strong
+                          className="text-white hover:underline cursor-pointer font-bold animate-pulse"
+                          onClick={() => setEmployeeMode('custom')}
+                        >
+                          "Pegawai Baru/Lainnya"
+                        </strong>{' '}
+                        di atas untuk menambahkan pegawai pertama Anda!
+                      </p>
+                    </div>
+                  )
                 ) : (
                   <div className="space-y-3.5 p-4 bg-white/5 rounded-xl border border-white/10">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

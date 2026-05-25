@@ -1,12 +1,57 @@
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { AgendaItem, FilterState } from './types';
+import { AgendaItem, FilterState, Pegawai } from './types';
 import { INITIAL_AGENDAS } from './data/mockAgendas';
 import { StatsSection } from './components/StatsSection';
 import { FilterBar } from './components/FilterBar';
 import { AgendaCard } from './components/AgendaCard';
 import { AgendaForm } from './components/AgendaForm';
 import { DynamicIcon } from './components/Icons';
+
+const DEFAULT_EMPLOYEES: Pegawai[] = [
+  {
+    id: 'p1',
+    name: 'Aditya Pramana',
+    role: 'Lead Software Engineer',
+    department: 'Perizinan',
+    avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Aditya',
+  },
+  {
+    id: 'p2',
+    name: 'Sarah Callista',
+    role: 'Product Specialist',
+    department: 'Penanaman Modal',
+    avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah',
+  },
+  {
+    id: 'p3',
+    name: 'Reza Pahlevi',
+    role: 'HR Officer',
+    department: 'Sekretariat',
+    avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Reza',
+  },
+  {
+    id: 'p4',
+    name: 'Farida Utami',
+    role: 'Financial Analyst',
+    department: 'Sekretariat',
+    avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Farida',
+  },
+  {
+    id: 'p5',
+    name: 'Budi Hartono',
+    role: 'Security Consultant',
+    department: 'Penanaman Modal',
+    avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Budi',
+  },
+  {
+    id: 'p6',
+    name: 'Dewi Lestari',
+    role: 'UI/UX Lead Designer',
+    department: 'Perizinan',
+    avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Dewi',
+  },
+];
 
 export default function App() {
   // Current designated date from context
@@ -62,6 +107,24 @@ export default function App() {
     localStorage.setItem('agenda_pegawai_items', JSON.stringify(agendas));
   }, [agendas]);
 
+  // Dynamic employees state managers
+  const [employees, setEmployees] = useState<Pegawai[]>(() => {
+    try {
+      const saved = localStorage.getItem('agenda_pegawai_profiles');
+      if (saved) {
+        return JSON.parse(saved);
+      }
+    } catch (e) {
+      console.error('Gagal memuat profil pegawai', e);
+    }
+    return DEFAULT_EMPLOYEES;
+  });
+
+  // Sync employees list to localstorage
+  useEffect(() => {
+    localStorage.setItem('agenda_pegawai_profiles', JSON.stringify(employees));
+  }, [employees]);
+
   // Compute filtered agendas
   const filteredAgendas = useMemo(() => {
     return agendas.filter((item) => {
@@ -93,6 +156,17 @@ export default function App() {
 
   // Handle Add or Edit actions
   const handleFormSubmit = (payload: Omit<AgendaItem, 'id'> & { id?: string }) => {
+    // Add employee to dynamic employees state registry if not exists
+    const employeeData = payload.pegawai;
+    setEmployees((prev) => {
+      const exists = prev.some((emp) => emp.name.toLowerCase() === employeeData.name.toLowerCase());
+      if (exists) {
+        // Just update existing properties in case they modified role or department or avatar
+        return prev.map((emp) => emp.name.toLowerCase() === employeeData.name.toLowerCase() ? { ...employeeData, id: emp.id } : emp);
+      }
+      return [...prev, employeeData];
+    });
+
     if (payload.id) {
       // Edit action
       setAgendas((prev) =>
@@ -112,6 +186,35 @@ export default function App() {
   const handleDeleteAgenda = (id: string) => {
     if (confirm('Apakah Anda yakin ingin menghapus agenda kegiatan ini?')) {
       setAgendas((prev) => prev.filter((item) => item.id !== id));
+    }
+  };
+
+  // Clear all agendas for clean starting slate
+  const handleClearAllDemo = () => {
+    if (confirm('Apakah Anda yakin ingin mengosongkan SELURUH data agenda? Semua agenda saat ini akan dihapus.')) {
+      setAgendas([]);
+    }
+  };
+
+  // Restore initial mock data (both Agendas and Employees)
+  const handleResetToDemo = () => {
+    if (confirm('Apakah Anda ingin memulihkan seluruh data demo bawaan sistem (Agenda & Profil Pegawai)? Data buatan Anda saat ini akan ditimpa.')) {
+      setAgendas(INITIAL_AGENDAS);
+      setEmployees(DEFAULT_EMPLOYEES);
+    }
+  };
+
+  // Restore template employees list
+  const handleResetEmployeesOnly = () => {
+    if (confirm('Apakah Anda yakin ingin mengatur ulang profil pegawai tetap kembali ke template standar? Pegawai kustom Anda akan dihapus.')) {
+      setEmployees(DEFAULT_EMPLOYEES);
+    }
+  };
+
+  // Clear all employees list for a customized starting slate
+  const handleClearEmployeesOnly = () => {
+    if (confirm('Apakah Anda yakin ingin mengosongkan semua daftar pegawai? Anda harus mendaftarkan pegawai baru saat membuat agenda.')) {
+      setEmployees([]);
     }
   };
 
@@ -320,6 +423,52 @@ export default function App() {
         </AnimatePresence>
       </main>
 
+      {/* Footer Utility Section for Data Management */}
+      <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 pt-8 pb-12 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-slate-500">
+        <div className="flex flex-col items-center md:items-start gap-1">
+          <span className="font-semibold text-slate-400">© 2026 Agenda Pegawai</span>
+          <span className="text-slate-500 font-mono text-[10px]">Portal Pengelolaan Jadwal Kerja Masa Depan</span>
+        </div>
+        
+        <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4">
+          <button
+            onClick={handleClearAllDemo}
+            className="px-3 py-1.5 rounded-lg bg-rose-500/5 hover:bg-rose-500/15 text-rose-400 hover:text-rose-300 border border-rose-500/10 hover:border-rose-500/25 transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Seka semua agenda dari local storage Anda"
+          >
+            <DynamicIcon name="Trash2" size={13} />
+            <span>Hapus Semua Agenda</span>
+          </button>
+          
+          <button
+            onClick={handleClearEmployeesOnly}
+            className="px-3 py-1.5 rounded-lg bg-amber-500/5 hover:bg-amber-500/15 text-amber-400 hover:text-amber-300 border border-amber-500/10 hover:border-amber-500/25 transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Kosongkan seluruh profil pegawai"
+          >
+            <DynamicIcon name="UserMinus" size={13} />
+            <span>Hapus Semua Pegawai</span>
+          </button>
+
+          <button
+            onClick={handleResetEmployeesOnly}
+            className="px-3 py-1.5 rounded-lg bg-purple-500/5 hover:bg-purple-500/15 text-purple-400 hover:text-purple-300 border border-purple-500/10 hover:border-purple-500/25 transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Pulihkan profil pegawai ke default bawaan pabrik"
+          >
+            <DynamicIcon name="RotateCcw" size={13} />
+            <span>Reset Pegawai ke Default</span>
+          </button>
+          
+          <button
+            onClick={handleResetToDemo}
+            className="px-3 py-1.5 rounded-lg bg-emerald-500/5 hover:bg-emerald-500/15 text-emerald-400 hover:text-emerald-300 border border-emerald-500/10 hover:border-emerald-500/25 transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Refresh semua data statis demo bawaan"
+          >
+            <DynamicIcon name="RefreshCw" size={13} />
+            <span>Muat Ulang Demo Statis</span>
+          </button>
+        </div>
+      </footer>
+
       {/* Floating Agenda Creator Modal Dialog */}
       <AgendaForm
         isOpen={isFormOpen}
@@ -327,6 +476,7 @@ export default function App() {
         onSubmit={handleFormSubmit}
         editingAgenda={editingAgenda}
         currentDate={CONTEXT_DATE}
+        employees={employees}
       />
     </div>
   );
